@@ -1,0 +1,379 @@
+/* Web-font slot: uncomment the line below and put your font there. A web-font
+   @import must come before the Tailwind import — an @import placed after any
+   other rule is a build error, and it is reported against a line number in the
+   expanded Tailwind output, far past the end of this file, so the message
+   cannot point you at the mistake. */
+/* @import url('https://fonts.googleapis.com/css2?family=Your+Font:wght@400..700&display=swap'); */
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+/* Liquid glass, tuned with the user: white veil at the minimum so it
+   never looks milky, one shared transparency for every glass element,
+   no border on any surface (the pill's thin hairline shows only
+   while pressed/moving, never at rest), and no glow anywhere. The
+   selected pill is the one exception — where it
+   overlaps the bar it is opaque (no double-transparency stacking),
+   and it only catches light while a finger is on it. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: rgba(255, 255, 255, 0.1);
+  --surface-2: rgba(255, 255, 255, 0.1);
+  --text: #131926;
+  --dim: #4d5a70;
+  --border: rgba(18, 24, 38, 0.3);
+  --accent: #2f6bff;
+  --on-accent: #ffffff;
+  --gold: #a8760d;
+  --silver: #6d7a90;
+  --bronze: #96603c;
+  --coral: #d63f35;
+  --coral-soft: rgba(255, 255, 255, 0.1);
+  --teal: #087a66;
+  --teal-soft: rgba(255, 255, 255, 0.1);
+  --track: rgba(18, 24, 38, 0.14);
+  --seg-active-bg: #e7edf6;
+  --seg-pressed-bg: #f0f4fa;
+  --seg-active-text: #131926;
+  --sheet-bg: #fbfcfe;
+  --glass-shadow: rgba(20, 30, 50, 0.08);
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+
+/* White background (no-WebGL fallback, matching drawArtwork in
+   liquidGlass.tsx): white, never black — the page stays light even
+   when the system is in dark mode. A barely-there wash at the very
+   bottom and a very faint 26px dot matrix are the only texture, so
+   glass rims still have something precise to refract. */
+/* When the WebGL backdrop is live it paints the same artwork
+   opaquely over this layer, so skip rastering the CSS copy under it
+   (it returns instantly if the GL context is ever lost). */
+html.gl-glass .liquid-bg {
+  background-image: none;
+}
+.liquid-bg {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle, rgba(74, 116, 170, 0.07) 1px, transparent 1.6px),
+    radial-gradient(110% 65% at 85% 108%, rgba(140, 175, 220, 0.1), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #f5f8fc 100%);
+  background-size: 26px 26px, auto, auto;
+  background-attachment: fixed;
+}
+/* Liquid glass: minimum white veil, no border (the pill's hairline
+   appears only while pressed/moving), crisp refraction (light blur, strong
+   saturation), a soft neutral shadow and no inset highlight —
+   nothing glows. glass and glass-strong share one transparency;
+   strong only refracts a little more. */
+.glass,
+.glass-strong {
+  backdrop-filter: blur(14px) saturate(175%) contrast(1.02);
+  -webkit-backdrop-filter: blur(14px) saturate(175%) contrast(1.02);
+  box-shadow: 0 6px 18px var(--glass-shadow);
+}
+.glass {
+  background: var(--surface);
+}
+.glass-strong {
+  background: var(--surface-2);
+  backdrop-filter: blur(18px) saturate(185%) contrast(1.02);
+  -webkit-backdrop-filter: blur(18px) saturate(185%) contrast(1.02);
+}
+/* Glass nested inside glass keeps the same fill but skips a
+   second blur pass: sharper, and far cheaper on the phone GPU. The
+   droplet pill is exempt — it refracts on its own. */
+.glass .glass,
+.glass .glass-strong,
+.glass-strong .glass,
+.glass-strong .glass-strong {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+/* The detail sheet floats over busy content: opaque frosted tint
+   (same pale blue, not white) so text never doubles up, even where
+   backdrop blur is unavailable. */
+.glass-sheet {
+  background: var(--sheet-bg);
+}
+/* Small glass chips/badges: same fill, no border, colored text
+   carries the meaning instead of a colored wash. */
+.glass-chip {
+  background: var(--surface);
+}
+
+/* Tappable glass gives a slight press-in, like iOS. No hover lift. */
+button.glass,
+button.glass-strong {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+button.glass:active,
+button.glass-strong:active {
+  transform: scale(0.99);
+}
+@media (prefers-reduced-motion: reduce) {
+  button.glass,
+  button.glass-strong {
+    transition: none;
+  }
+  button.glass:active,
+  button.glass-strong:active {
+    transform: none;
+  }
+}
+
+/* ---- Silky transitions ----
+   One spring-ish easing everywhere so tab switches, row entrances, bars,
+   pills and the detail sheet all feel like the same physical material.
+   Per-row stagger comes in through the --d custom property. */
+:root {
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Board swap: the incoming board slides in from the direction of travel. */
+@keyframes board-in-right {
+  from { opacity: 0.45; transform: translateX(26px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes board-in-left {
+  from { opacity: 0.45; transform: translateX(-26px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.board-in-right { animation: board-in-right 420ms var(--spring) both; }
+.board-in-left { animation: board-in-left 420ms var(--spring) both; }
+
+/* Rows cascade in, each a beat after the previous. */
+@keyframes row-in {
+  from { opacity: 0.45; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.row-in {
+  animation: row-in 520ms var(--spring) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Brand icon pops in just ahead of its row settling. */
+@keyframes icon-in {
+  from { opacity: 0.45; transform: scale(0.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+.icon-in {
+  animation: icon-in 460ms var(--spring) both;
+  animation-delay: calc(var(--d, 0ms) + 60ms);
+}
+
+/* Score bars grow to their length instead of appearing full. */
+@keyframes bar-grow {
+  from { width: 0; }
+}
+.bar-grow {
+  animation: bar-grow 850ms var(--spring) both;
+  animation-delay: calc(var(--d, 0ms) + 140ms);
+}
+
+/* Segmented control droplet pill, DOM fallback (the GPU draws it when
+   WebGL is available — see liquidGlass.tsx). One standard pill
+   (semicircle ends, straight top/bottom, symmetric), geometry driven
+   per-frame from the same springs as the GPU pill: press inflates,
+   fast slide stretches, release wobbles. The fill is clipped to the
+   track, so where pill and bar overlap it shows as dark frosted
+   glass (translucent, never opaque) and beyond the bar it is
+   completely transparent; the thin hairline lives on the unclipped
+   .seg-pill-outline so it shows all the way around, but only while
+   the pill is pressed/moving — its opacity is driven per-frame and
+   is 0 at rest, so a static pill has no border. At rest the pill
+   is DARK FROSTED glass so it stands out against the pale bar
+   (selected label white): a translucent deep veil over a strong
+   backdrop blur, so the content passing under it clearly shows
+   through, frosted and darkened; pressing/sliding thins the veil
+   back to clear glass (driven per-frame in liquidGlass.tsx). Only
+   while pressed does it catch a little light. */
+.seg-pill {
+  border: 0.5px solid transparent;
+  background: rgba(16, 22, 34, 0.3);
+  -webkit-backdrop-filter: blur(10px) saturate(170%) brightness(0.96);
+  backdrop-filter: blur(10px) saturate(170%) brightness(0.96);
+  box-shadow: 0 2px 6px var(--glass-shadow);
+  transition: box-shadow 250ms ease;
+  will-change: transform, width, height;
+}
+.seg-pill.pressed {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(18, 42, 66, 0.08),
+    0 2px 6px var(--glass-shadow);
+}
+.seg-pill-outline {
+  border: 0.5px solid var(--border);
+  background: transparent;
+  will-change: transform, width, height;
+}
+/* Segmented track glass (fallback material; the GPU bar replaces it
+   when WebGL is available, so this class is deliberately not .glass
+   and the backdrop canvas never double-draws it). The bar is
+   transparent but not wholly so, and it may glow — but it has no
+   border: no inset edge ring, just a soft neutral glow washed
+   through the body (brighter toward the top) over a backdrop blur
+   that bends the content behind it. Never blue. */
+.seg-track-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.16)
+  );
+  -webkit-backdrop-filter: blur(2.5px) saturate(150%) contrast(1.02);
+  backdrop-filter: blur(2.5px) saturate(150%) contrast(1.02);
+  box-shadow:
+    0 0 22px rgba(255, 255, 255, 0.4),
+    0 6px 18px var(--glass-shadow);
+}
+/* WebGL mode: the GPU canvas paints every glass surface (refraction,
+   minimum veil, no border — liquidGlass.tsx), so the DOM elements
+   keep only their text/icons. The detail sheet is excluded here; its
+   own canvas handles it when it can (data-gl-sheet), otherwise the
+   frosted CSS sheet stays. */
+html.gl-glass :where(.glass, .glass-strong, .glass-chip, [data-glass]):not([data-glass-sheet] *) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-glass-sheet][data-gl-sheet="1"],
+[data-glass-sheet][data-gl-sheet="1"] :where(.glass, .glass-strong, .glass-chip, [data-glass]) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* Refraction clones are pictures of the page inside the bar:
+   nothing inside them may animate, transition or backdrop-blur —
+   that work multiplied by every clone was a main source of lag. */
+.refraction-clone,
+.refraction-clone * {
+  animation: none !important;
+  transition: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.seg-track {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.seg-label {
+  transition: color 260ms ease, transform 180ms var(--spring);
+}
+.seg-label:active { transform: scale(0.96); }
+
+/* Expandable note: height glides open instead of snapping. */
+.expandable {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 380ms var(--spring);
+}
+.expandable[data-open="true"] { grid-template-rows: 1fr; }
+.expandable > div {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.expandable[data-open="true"] > div { opacity: 1; }
+.expandable-chevron {
+  display: inline-block;
+  transition: transform 320ms var(--spring);
+}
+.expandable-chevron[data-open="true"] { transform: rotate(90deg); }
+
+/* Refresh spinner */
+@keyframes spin-soft {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spin-soft {
+  display: inline-block;
+  animation: spin-soft 900ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-in-right, .board-in-left, .row-in, .icon-in, .bar-grow, .spin-soft {
+    animation: none;
+  }
+  .seg-pill, .seg-label, .expandable, .expandable > div, .expandable-chevron {
+    transition: none;
+  }
+  .seg-pill[data-phase="drag"] {
+    transition: none;
+  }
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
+
+/* Detail sheet entrance and exit */
+@keyframes sheet-up {
+  from { transform: translateY(44px) scale(0.99); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes sheet-down {
+  from { transform: translateY(0) scale(1); opacity: 1; }
+  to { transform: translateY(44px) scale(0.99); opacity: 0; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.sheet-anim { animation: sheet-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.sheet-exit { animation: sheet-down 220ms ease-in both; }
+.fade-anim { animation: fade-in 260ms ease-out both; }
+.fade-exit { animation: fade-out 220ms ease-in both; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-anim, .sheet-exit, .fade-anim, .fade-exit { animation: none; }
+}
+
+/* Keyboard focus must be visible even on glass (tap focus is not
+   :focus-visible, so touch use is unchanged). */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
